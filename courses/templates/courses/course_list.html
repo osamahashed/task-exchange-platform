@@ -1,0 +1,205 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}الدورات{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'courses/css/courses.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="courses-container">
+    <div class="courses-header">
+        <div class="header-content">
+            <h1>
+                <i class="fas fa-graduation-cap"></i>
+                {% if user.is_teacher %}
+                    دوراتي التي أدرسها
+                {% else %}
+                    الدورات المتاحة
+                {% endif %}
+            </h1>
+            <p>
+                {% if user.is_teacher %}
+                    إدارة وتنظيم الدورات التعليمية الخاصة بك
+                {% else %}
+                    اكتشف واشترك في الدورات التعليمية المتنوعة
+                {% endif %}
+            </p>
+        </div>
+        <div class="header-actions">
+            {% if user.is_teacher %}
+                <a href="{% url 'courses:create_course' %}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i>
+                    إنشاء دورة جديدة
+                </a>
+            {% endif %}
+            <a href="{% url 'courses:my_courses' %}" class="btn btn-outline">
+                <i class="fas fa-bookmark"></i>
+                دوراتي
+            </a>
+        </div>
+    </div>
+
+    <div class="courses-filters">
+        <form method="get" class="search-form">
+            <div class="search-group">
+                <input type="text" name="search" placeholder="البحث في الدورات..." 
+                       value="{{ search_query }}" class="search-input">
+                <button type="submit" class="search-btn">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+        </form>
+        
+        <div class="filter-tags">
+            <span class="filter-tag active">الكل</span>
+            <span class="filter-tag">البرمجة</span>
+            <span class="filter-tag">الرياضيات</span>
+            <span class="filter-tag">العلوم</span>
+            <span class="filter-tag">اللغات</span>
+        </div>
+    </div>
+
+    {% if page_obj %}
+        <div class="courses-grid">
+            {% for course in page_obj %}
+                <div class="course-card" data-course-id="{{ course.id }}">
+                    <div class="course-image">
+                        <div class="course-category">{{ course.get_category_display|default:"عام" }}</div>
+                        <div class="course-level">مستوى متوسط</div>
+                    </div>
+                    
+                    <div class="course-content">
+                        <div class="course-header">
+                            <h3>{{ course.name }}</h3>
+                            <span class="course-code">{{ course.code }}</span>
+                        </div>
+                        
+                        <p class="course-description">{{ course.description|truncatewords:20 }}</p>
+                        
+                        <div class="course-meta">
+                            <div class="course-teacher">
+                                <i class="fas fa-chalkboard-teacher"></i>
+                                <span>{{ course.teacher.get_full_name }}</span>
+                            </div>
+                            <div class="course-students">
+                                <i class="fas fa-users"></i>
+                                <span>{{ course.students_count }} طالب</span>
+                            </div>
+                        </div>
+                        
+                        <div class="course-stats">
+                            <div class="stat-item">
+                                <i class="fas fa-tasks"></i>
+                                <span>{{ course.assignments.count }} مهمة</span>
+                            </div>
+                            <div class="stat-item">
+                                <i class="fas fa-clock"></i>
+                                <span>{{ course.created_at|timesince }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="course-footer">
+                        {% if user.is_student %}
+                            {% if course.is_student_enrolled %}
+                                <a href="{% url 'courses:course_detail' course.id %}" class="btn btn-success btn-full">
+                                    <i class="fas fa-check-circle"></i>
+                                    مسجل - عرض الدورة
+                                </a>
+                            {% else %}
+                                <button class="btn btn-primary btn-full enroll-btn" 
+                                        data-course-id="{{ course.id }}">
+                                    <i class="fas fa-user-plus"></i>
+                                    التسجيل في الدورة
+                                </button>
+                            {% endif %}
+                        {% else %}
+                            <a href="{% url 'courses:course_detail' course.id %}" class="btn btn-primary btn-full">
+                                <i class="fas fa-cog"></i>
+                                إدارة الدورة
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+            <div class="pagination-container">
+                <div class="pagination">
+                    {% if page_obj.has_previous %}
+                        <a href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}" 
+                           class="page-link">
+                            <i class="fas fa-angle-double-right"></i>
+                        </a>
+                        <a href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}" 
+                           class="page-link">
+                            <i class="fas fa-angle-right"></i>
+                        </a>
+                    {% endif %}
+                    
+                    <span class="page-info">
+                        صفحة {{ page_obj.number }} من {{ page_obj.paginator.num_pages }}
+                    </span>
+                    
+                    {% if page_obj.has_next %}
+                        <a href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}" 
+                           class="page-link">
+                            <i class="fas fa-angle-left"></i>
+                        </a>
+                        <a href="?page={{ page_obj.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}" 
+                           class="page-link">
+                            <i class="fas fa-angle-double-left"></i>
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">
+                <i class="fas fa-graduation-cap"></i>
+            </div>
+            <h3>لا توجد دورات</h3>
+            <p>
+                {% if user.is_teacher %}
+                    لم تنشئ أي دورة بعد. ابدأ بإنشاء دورتك الأولى!
+                {% else %}
+                    لا توجد دورات متاحة حالياً. تحقق مرة أخرى لاحقاً.
+                {% endif %}
+            </p>
+            {% if user.is_teacher %}
+                <a href="{% url 'courses:create_course' %}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i>
+                    إنشاء دورة جديدة
+                </a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+
+<!-- Enrollment Modal -->
+<div id="enrollmentModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>تأكيد التسجيل</h3>
+            <button class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p>هل أنت متأكد من رغبتك في التسجيل في هذه الدورة؟</p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal()">إلغاء</button>
+            <button class="btn btn-primary" id="confirmEnroll">تأكيد التسجيل</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'courses/js/courses.js' %}"></script>
+{% endblock %}
+

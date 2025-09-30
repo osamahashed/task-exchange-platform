@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-5">
+  <div class="card shadow-lg">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h4 class="mb-0">📩 تفاصيل الإشعار</h4>
+      <small class="text-muted">{{ notification.created_at|date:"Y-m-d H:i" }}</small>
+    </div>
+    <div class="card-body">
+      <p class="fs-5">{{ notification.message }}</p>
+
+      {% if notification.link %}
+        <a href="{{ notification.link }}" class="btn btn-outline-primary btn-sm mt-3">
+          الانتقال للرابط
+        </a>
+      {% endif %}
+
+      <hr>
+      <div class="d-flex justify-content-end">
+        {% if not notification.read %}
+          <a href="{% url 'mark_notification_read' notification.id %}" 
+             class="btn btn-success me-2">
+            تعليم كمقروء
+          </a>
+        {% endif %}
+        <a href="{% url 'delete_notification' notification.id %}" 
+           class="btn btn-danger me-2"
+           onclick="return confirm('هل أنت متأكد من حذف هذا الإشعار؟');">
+          حذف
+        </a>
+        <a href="{% url 'notification_list' %}" class="btn btn-secondary">رجوع</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

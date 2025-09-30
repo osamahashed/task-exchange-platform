@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>📢 الإشعارات</h2>
+    <div>
+      <button class="btn btn-sm btn-outline-success me-2">تعليم الكل كمقروء</button>
+      <button class="btn btn-sm btn-outline-danger">حذف المحدد</button>
+    </div>
+  </div>
+
+  <form method="post">
+    {% csrf_token %}
+    <ul class="list-group">
+      {% for notification in notifications %}
+        <li class="list-group-item d-flex justify-content-between align-items-center 
+                   {% if not notification.read %}list-group-item-warning{% endif %}">
+          <div class="form-check">
+            <input class="form-check-input me-2" type="checkbox" name="selected_notifications" value="{{ notification.id }}">
+            <label class="form-check-label">
+              {{ notification.message }}
+              <br>
+              <small class="text-muted">{{ notification.created_at|date:"Y-m-d H:i" }}</small>
+            </label>
+          </div>
+          <div>
+            {% if not notification.read %}
+              <span class="badge bg-danger">جديد</span>
+            {% endif %}
+            <a href="{% url 'notification_detail' notification.id %}" class="btn btn-sm btn-outline-primary">عرض</a>
+          </div>
+        </li>
+      {% empty %}
+        <li class="list-group-item">لا توجد إشعارات حالياً.</li>
+      {% endfor %}
+    </ul>
+  </form>
+</div>
+{% endblock %}

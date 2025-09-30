@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}إنشاء حساب جديد{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'users/css/auth.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h1>إنشاء حساب جديد</h1>
+            <p>انضم إلى منصة تبادل المهام وابدأ رحلتك التعليمية</p>
+        </div>
+
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="post" action="{% url 'users:register' %}" class="auth-form">
+            {% csrf_token %}
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="first_name">الاسم الأول</label>
+                    <input type="text" id="first_name" name="first_name" required>
+                    <i class="fas fa-user form-icon"></i>
+                </div>
+                <div class="form-group">
+                    <label for="last_name">الاسم الأخير</label>
+                    <input type="text" id="last_name" name="last_name" required>
+                    <i class="fas fa-user form-icon"></i>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="username">اسم المستخدم</label>
+                <input type="text" id="username" name="username" required>
+                <i class="fas fa-at form-icon"></i>
+            </div>
+
+            <div class="form-group">
+                <label for="email">البريد الإلكتروني</label>
+                <input type="email" id="email" name="email" required>
+                <i class="fas fa-envelope form-icon"></i>
+            </div>
+
+            <div class="form-group">
+                <label for="role">نوع الحساب</label>
+                <select id="role" name="role" required>
+                    <option value="student">طالب</option>
+                    <option value="teacher">معلم</option>
+                </select>
+                <i class="fas fa-graduation-cap form-icon"></i>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="password1">كلمة المرور</label>
+                    <input type="password" id="password1" name="password1" required>
+                    <i class="fas fa-lock form-icon"></i>
+                    <button type="button" class="password-toggle" onclick="togglePassword('password1')">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+                <div class="form-group">
+                    <label for="password2">تأكيد كلمة المرور</label>
+                    <input type="password" id="password2" name="password2" required>
+                    <i class="fas fa-lock form-icon"></i>
+                    <button type="button" class="password-toggle" onclick="togglePassword('password2')">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="checkbox-container">
+                    <input type="checkbox" name="terms" required>
+                    <span class="checkmark"></span>
+                    أوافق على <a href="#" target="_blank">الشروط والأحكام</a> و <a href="#" target="_blank">سياسة الخصوصية</a>
+                </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full">
+                <i class="fas fa-user-plus"></i>
+                إنشاء الحساب
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            <p>لديك حساب بالفعل؟ <a href="{% url 'users:login' %}">تسجيل الدخول</a></p>
+        </div>
+    </div>
+
+    <div class="auth-illustration">
+        <div class="illustration-content">
+            <h2>ابدأ رحلتك التعليمية</h2>
+            <p>انضم إلى آلاف الطلاب والمعلمين في منصة تبادل المهام المتطورة</p>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-number">1000+</div>
+                    <div class="stat-label">طالب نشط</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">200+</div>
+                    <div class="stat-label">معلم</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">5000+</div>
+                    <div class="stat-label">مهمة مكتملة</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">50+</div>
+                    <div class="stat-label">دورة</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'users/js/auth.js' %}"></script>
+{% endblock %}
+

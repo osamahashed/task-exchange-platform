@@ -1,0 +1,264 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}لوحة التحكم{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'users/css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <div class="welcome-section">
+            <h1>مرحباً، {{ user.get_full_name|default:user.username }}</h1>
+            <p class="user-role">
+                {% if user.is_student %}
+                    <i class="fas fa-user-graduate"></i> طالب
+                {% elif user.is_teacher %}
+                    <i class="fas fa-chalkboard-teacher"></i> معلم
+                {% elif user.is_admin_user %}
+                    <i class="fas fa-user-shield"></i> مدير
+                {% endif %}
+            </p>
+        </div>
+        <div class="quick-actions">
+            {% if user.is_teacher %}
+                <a href="{% url 'courses:create_course' %}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> إنشاء دورة
+                </a>
+            {% endif %}
+            <a href="{% url 'users:profile' %}" class="btn btn-outline">
+                <i class="fas fa-user"></i> الملف الشخصي
+            </a>
+        </div>
+    </div>
+
+    {% if user.is_student %}
+        <!-- لوحة تحكم الطالب -->
+        <div class="dashboard-grid">
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>{{ enrolled_courses.count|default:0 }}</h3>
+                        <p>الدورات المسجلة</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-tasks"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>{{ pending_assignments.count|default:0 }}</h3>
+                        <p>المهام المعلقة</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>{{ recent_submissions.count|default:0 }}</h3>
+                        <p>التسليمات الأخيرة</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>85%</h3>
+                        <p>متوسط الدرجات</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-row">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>المهام القادمة</h2>
+                        <a href="{% url 'assignments:my_assignments' %}" class="view-all">عرض الكل</a>
+                    </div>
+                    <div class="card-content">
+                        {% if pending_assignments %}
+                            <div class="assignments-list">
+                                {% for assignment in pending_assignments|slice:":5" %}
+                                    <div class="assignment-item">
+                                        <div class="assignment-info">
+                                            <h4>{{ assignment.title }}</h4>
+                                            <p class="course-name">{{ assignment.course.name }}</p>
+                                        </div>
+                                        <div class="assignment-meta">
+                                            <span class="due-date">
+                                                <i class="fas fa-clock"></i>
+                                                {{ assignment.due_date|date:"d M Y" }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="empty-state">
+                                <i class="fas fa-clipboard-check"></i>
+                                <p>لا توجد مهام معلقة</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2>دوراتي</h2>
+                        <a href="{% url 'courses:my_courses' %}" class="view-all">عرض الكل</a>
+                    </div>
+                    <div class="card-content">
+                        {% if enrolled_courses %}
+                            <div class="courses-grid">
+                                {% for course in enrolled_courses|slice:":4" %}
+                                    <div class="course-card">
+                                        <div class="course-header">
+                                            <h4>{{ course.name }}</h4>
+                                            <span class="course-code">{{ course.code }}</span>
+                                        </div>
+                                        <p class="course-teacher">{{ course.teacher.get_full_name }}</p>
+                                        <a href="{% url 'courses:course_detail' course.id %}" class="course-link">
+                                            عرض الدورة
+                                        </a>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="empty-state">
+                                <i class="fas fa-graduation-cap"></i>
+                                <p>لم تسجل في أي دورة بعد</p>
+                                <a href="{% url 'courses:course_list' %}" class="btn btn-primary">تصفح الدورات</a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    {% elif user.is_teacher %}
+        <!-- لوحة تحكم المعلم -->
+        <div class="dashboard-grid">
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-chalkboard"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>{{ taught_courses.count|default:0 }}</h3>
+                        <p>الدورات التي أدرسها</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-clipboard-list"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>{{ total_assignments|default:0 }}</h3>
+                        <p>إجمالي المهام</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-hourglass-half"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>{{ pending_grading|default:0 }}</h3>
+                        <p>في انتظار التقييم</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>150</h3>
+                        <p>إجمالي الطلاب</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-row">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>دوراتي</h2>
+                        <a href="{% url 'courses:my_courses' %}" class="view-all">عرض الكل</a>
+                    </div>
+                    <div class="card-content">
+                        {% if taught_courses %}
+                            <div class="courses-grid">
+                                {% for course in taught_courses|slice:":4" %}
+                                    <div class="course-card">
+                                        <div class="course-header">
+                                            <h4>{{ course.name }}</h4>
+                                            <span class="course-code">{{ course.code }}</span>
+                                        </div>
+                                        <p class="course-students">{{ course.students.count }} طالب</p>
+                                        <a href="{% url 'courses:course_detail' course.id %}" class="course-link">
+                                            إدارة الدورة
+                                        </a>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="empty-state">
+                                <i class="fas fa-chalkboard"></i>
+                                <p>لم تنشئ أي دورة بعد</p>
+                                <a href="{% url 'courses:create_course' %}" class="btn btn-primary">إنشاء دورة جديدة</a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2>النشاط الأخير</h2>
+                    </div>
+                    <div class="card-content">
+                        <div class="activity-list">
+                            <div class="activity-item">
+                                <div class="activity-icon">
+                                    <i class="fas fa-plus-circle"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <p>تم إنشاء مهمة جديدة في دورة البرمجة</p>
+                                    <span class="activity-time">منذ ساعتين</span>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-icon">
+                                    <i class="fas fa-check"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <p>تم تقييم 5 تسليمات جديدة</p>
+                                    <span class="activity-time">منذ 4 ساعات</span>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-icon">
+                                    <i class="fas fa-user-plus"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <p>انضم 3 طلاب جدد إلى دورة الرياضيات</p>
+                                    <span class="activity-time">أمس</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'users/js/dashboard.js' %}"></script>
+{% endblock %}
+

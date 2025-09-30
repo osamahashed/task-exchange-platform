@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-5">
+  <div class="card shadow-lg">
+    <div class="card-header">
+      <h4 class="mb-0">⚙️ إعدادات الإشعارات</h4>
+    </div>
+    <div class="card-body">
+      <form method="post">
+        {% csrf_token %}
+
+        <div class="mb-3">
+          <label class="form-label fw-bold">إشعارات البريد الإلكتروني</label>
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="email_notifications" id="email_notifications"
+                   {% if settings.email_notifications %}checked{% endif %}>
+            <label class="form-check-label" for="email_notifications">
+              استلام الإشعارات عبر البريد الإلكتروني
+            </label>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-bold">إشعارات النظام</label>
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="in_app_notifications" id="in_app_notifications"
+                   {% if settings.in_app_notifications %}checked{% endif %}>
+            <label class="form-check-label" for="in_app_notifications">
+              تفعيل الإشعارات داخل المنصة
+            </label>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-bold">إشعارات الهاتف</label>
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="sms_notifications" id="sms_notifications"
+                   {% if settings.sms_notifications %}checked{% endif %}>
+            <label class="form-check-label" for="sms_notifications">
+              استلام الإشعارات عبر رسالة نصية (SMS)
+            </label>
+          </div>
+        </div>
+
+        <hr>
+        <div class="d-flex justify-content-end">
+          <button type="submit" class="btn btn-success me-2">💾 حفظ الإعدادات</button>
+          <a href="{% url 'notification_list' %}" class="btn btn-secondary">إلغاء</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}الرئيسية - منصة تبادل المهام{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <!-- Hero Section -->
+        <div class="jumbotron bg-primary text-white rounded p-5 mb-4">
+            <div class="container-fluid py-5">
+                <h1 class="display-5 fw-bold">مرحباً بك في منصة تبادل المهام</h1>
+                <p class="col-md-8 fs-4">منصة تعليمية متكاملة لإدارة المهام والواجبات بين المعلمين والطلاب بطريقة سهلة وفعالة</p>
+                {% if not user.is_authenticated %}
+                    <a class="btn btn-light btn-lg" href="{% url 'users:register' %}" role="button">ابدأ الآن</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if user.is_authenticated %}
+    <!-- Dashboard for authenticated users -->
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    <i class="fas fa-tasks fa-3x text-primary mb-3"></i>
+                    <h5 class="card-title">المهام</h5>
+                    <p class="card-text">عرض وإدارة جميع المهام والواجبات</p>
+                    <a href="#" class="btn btn-primary">عرض المهام</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    <i class="fas fa-bell fa-3x text-warning mb-3"></i>
+                    <h5 class="card-title">الإشعارات</h5>
+                    <p class="card-text">متابعة آخر الإشعارات والتحديثات</p>
+                    <a href="#" class="btn btn-warning">عرض الإشعارات</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    <i class="fas fa-comments fa-3x text-success mb-3"></i>
+                    <h5 class="card-title">الرسائل</h5>
+                    <p class="card-text">التواصل مع المعلمين والطلاب</p>
+                    <a href="#" class="btn btn-success">عرض الرسائل</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Activity -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-clock me-2"></i>النشاط الأخير</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">لا توجد أنشطة حديثة</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+{% else %}
+    <!-- Features for non-authenticated users -->
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-upload fa-3x text-primary mb-3"></i>
+                    <h5 class="card-title">رفع المهام</h5>
+                    <p class="card-text">يمكن للطلاب رفع حلول المهام بسهولة ومتابعة حالة التسليم</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                    <h5 class="card-title">التقييم السريع</h5>
+                    <p class="card-text">يمكن للمعلمين تقييم المهام وإرسال التغذية الراجعة بسرعة</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-chart-bar fa-3x text-info mb-3"></i>
+                    <h5 class="card-title">التقارير والإحصائيات</h5>
+                    <p class="card-text">متابعة الأداء والحصول على تقارير مفصلة عن التقدم</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Call to Action -->
+    <div class="row mt-5">
+        <div class="col-12 text-center">
+            <h3>هل أنت مستعد للبدء؟</h3>
+            <p class="lead">انضم إلى منصة تبادل المهام واستمتع بتجربة تعليمية متميزة</p>
+            <a href="{% url 'users:register' %}" class="btn btn-primary btn-lg me-3">إنشاء حساب جديد</a>
+            <a href="{% url 'users:login' %}" class="btn btn-outline-primary btn-lg">تسجيل الدخول</a>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}
+
